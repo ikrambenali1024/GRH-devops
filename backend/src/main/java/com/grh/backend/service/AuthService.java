@@ -43,10 +43,14 @@ public class AuthService {
         userRepository.save(user);
         return jwtService.generateToken(user);
     }
+
     public String login(String username, String password) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(username, password)
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(username, password));
+        } catch (org.springframework.security.core.AuthenticationException e) {
+            throw new RuntimeException("Nom d'utilisateur ou mot de passe incorrect");
+        }
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé"));
         return jwtService.generateToken(user);
